@@ -34,10 +34,17 @@ static void timer_check_edges(Gb *gb) {
         gb_apu_clock_frame_sequencer(gb);
     }
     t->apu_div_prev = apu_cur;
+
+    /* Serial internal clock (8192 Hz) clocks on falling edge of DIV bit 8 */
+    bool ser_cur = ((t->div_counter >> 8u) & 1u) != 0;
+    if (gb->serial.div_bit_prev && !ser_cur) {
+        gb_serial_clock_bit(gb);
+    }
+    gb->serial.div_bit_prev = ser_cur;
 }
 
 void gb_timer_init(GbTimer *t, bool skip_boot_rom) {
-    t->div_counter = skip_boot_rom ? 0xABCCu : 0x0000u;
+    t->div_counter = skip_boot_rom ? 0xABC8u : 0x0000u;
     t->tima = 0x00u;
     t->tma = 0x00u;
     t->tac = 0x00u;

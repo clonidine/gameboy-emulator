@@ -31,7 +31,7 @@ static void update_joypad_irq(Gb *gb) {
 }
 
 void gb_joypad_init(GbJoypad *jp) {
-    jp->select = 0x30u;
+    jp->select = 0x00u; /* Post-boot DMG-ABC: P1 reads 0xCF */
     jp->button_mask = 0x00u;
     jp->last_low = 0x0Fu;
 }

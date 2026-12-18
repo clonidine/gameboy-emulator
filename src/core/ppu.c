@@ -142,13 +142,17 @@ static uint16_t calc_tile_data_addr(uint8_t lcdc, uint8_t tile, uint8_t row) {
 static void reset_mode3(GbPpu *p) {
     bg_fifo_clear(p);
     obj_fifo_clear(p);
+    /* DMG Mode 3 starts with 12 dots of pipeline startup before pixel 0 (172 + SCX%8 dots) */
+    for (int i = 0; i < 12; ++i) {
+        bg_fifo_push(p, 0u);
+    }
     p->fetch_state = GB_FETCH_TILE;
     p->fetch_dot = 0u;
     p->fetch_x = 0u;
     p->fetch_tile = 0u;
     p->fetch_lo = 0u;
     p->fetch_hi = 0u;
-    p->scx_discard = p->scx & 7u;
+    p->scx_discard = (uint8_t)((p->scx & 7u) + 12u);
     p->pixel_x = 0u;
     p->window_active = false;
     p->window_drew_line = false;
@@ -202,12 +206,27 @@ static void step_bg_fetcher(Gb *gb) {
                                            : (uint8_t)((uint8_t)(p->ly + p->scy) & 7u);
             uint16_t addr = (uint16_t)(calc_tile_data_addr(p->lcdc, p->fetch_tile, row) + 1u);
             p->fetch_hi = gb->mmu.vram[addr - 0x8000u];
-            p->fetch_state = GB_FETCH_PUSH;
+            p->fetch_state = GB_FETCH_SLEEP;
         }
         break;
 
     case GB_FETCH_SLEEP:
-        p->fetch_state = GB_FETCH_PUSH;
+        p->fetch_dot++;
+        if (p->fetch_dot >= 2u) {
+            if (p->bg_len <= 8u) {
+                for (int bit = 7; bit >= 0; --bit) {
+                    uint8_t c = (uint8_t)((((p->fetch_hi >> bit) & 1u) << 1) |
+                                          ((p->fetch_lo >> bit) & 1u));
+                    bg_fifo_push(p, c);
+                }
+                p->fetch_x = (uint8_t)((p->fetch_x + 1u) & 31u);
+                p->fetch_dot = 0u;
+                p->fetch_state = GB_FETCH_TILE;
+            } else {
+                p->fetch_dot = 2u;
+                p->fetch_state = GB_FETCH_PUSH;
+            }
+        }
         break;
 
     case GB_FETCH_PUSH:
@@ -404,44 +423,51 @@ void gb_ppu_tick_tcycle(Gb *gb) {
     }
 
     if (p->ly < 144u) {
-        if (p->dot == 0u) {
-            set_mode(gb, GB_PPU_MODE_OAM);
-            p->sprite_count = 0u;
-            if ((p->lcdc & 0x20u) != 0 && p->ly == p->wy) {
-                p->wy_triggered = true;
-            } else if (p->ly == p->wy) {
-                /* WY latch is updated whenever LY == WY while LCD is on */
-                p->wy_triggered = true;
-            }
-        }
-
-        if (p->mode == GB_PPU_MODE_OAM) {
-            /* Scan one OAM entry every 2 dots */
-            if ((p->dot & 1u) == 0u && p->dot < 80u) {
-                uint8_t idx = (uint8_t)(p->dot / 2u);
-                uint8_t base = (uint8_t)(idx * 4u);
-                uint8_t sy = gb->mmu.oam[base + 0u];
-                uint8_t sx = gb->mmu.oam[base + 1u];
-                uint8_t st = gb->mmu.oam[base + 2u];
-                uint8_t sa = gb->mmu.oam[base + 3u];
-                uint8_t height = (p->lcdc & 0x04u) ? 16u : 8u;
-                uint16_t ly16 = (uint16_t)(p->ly + 16u);
-                if (p->sprite_count < 10u && ly16 >= sy && ly16 < (uint16_t)(sy + height)) {
-                    GbSpriteEntry *e = &p->scan_sprites[p->sprite_count++];
-                    e->y = sy;
-                    e->x = sx;
-                    e->tile = st;
-                    e->attr = sa;
-                    e->oam_idx = idx;
-                    e->fetched = false;
-                }
-            }
-            if (p->dot == 79u) {
+        if (p->lcd_just_enabled && p->ly == 0u) {
+            /* DMG first scanline after LCD enable stays in Mode 0 until dot 84, then Mode 3 */
+            if (p->dot == 83u) {
                 reset_mode3(p);
                 set_mode(gb, GB_PPU_MODE_DRAW);
+            } else if (p->mode == GB_PPU_MODE_DRAW) {
+                step_mode3(gb);
             }
-        } else if (p->mode == GB_PPU_MODE_DRAW) {
-            step_mode3(gb);
+        } else {
+            if (p->dot == 0u) {
+                set_mode(gb, GB_PPU_MODE_OAM);
+                p->sprite_count = 0u;
+                if (p->ly == p->wy) {
+                    p->wy_triggered = true;
+                }
+            }
+
+            if (p->mode == GB_PPU_MODE_OAM) {
+                /* Scan one OAM entry every 2 dots */
+                if ((p->dot & 1u) == 0u && p->dot < 80u) {
+                    uint8_t idx = (uint8_t)(p->dot / 2u);
+                    uint8_t base = (uint8_t)(idx * 4u);
+                    uint8_t sy = gb->mmu.oam[base + 0u];
+                    uint8_t sx = gb->mmu.oam[base + 1u];
+                    uint8_t st = gb->mmu.oam[base + 2u];
+                    uint8_t sa = gb->mmu.oam[base + 3u];
+                    uint8_t height = (p->lcdc & 0x04u) ? 16u : 8u;
+                    uint16_t ly16 = (uint16_t)(p->ly + 16u);
+                    if (p->sprite_count < 10u && ly16 >= sy && ly16 < (uint16_t)(sy + height)) {
+                        GbSpriteEntry *e = &p->scan_sprites[p->sprite_count++];
+                        e->y = sy;
+                        e->x = sx;
+                        e->tile = st;
+                        e->attr = sa;
+                        e->oam_idx = idx;
+                        e->fetched = false;
+                    }
+                }
+                if (p->dot == 79u) {
+                    reset_mode3(p);
+                    set_mode(gb, GB_PPU_MODE_DRAW);
+                }
+            } else if (p->mode == GB_PPU_MODE_DRAW) {
+                step_mode3(gb);
+            }
         }
     } else if (p->ly == 153u) {
         /* DMG line 153 quirk: LY reads as 0 starting at dot 4 */
@@ -456,6 +482,10 @@ void gb_ppu_tick_tcycle(Gb *gb) {
         p->dot = 0u;
         p->ly++;
         if (p->ly == 144u) {
+            /* DMG quirk: Mode 2 (OAM) STAT IRQ also fires briefly on entering VBlank */
+            if (!p->stat_irq_line && (p->stat & 0x20u) != 0u) {
+                gb_request_interrupt(gb, GB_IF_STAT);
+            }
             set_mode(gb, GB_PPU_MODE_VBLANK);
             gb_request_interrupt(gb, GB_IF_VBLANK);
             p->frame_ready = true;
@@ -511,7 +541,7 @@ void gb_ppu_write(Gb *gb, uint16_t addr, uint8_t value) {
             gb_ppu_refresh_argb(p);
         } else if (!was_on && now_on) {
             p->ly = 0u;
-            p->dot = 0u;
+            p->dot = 4u; /* DMG first line after LCD on is 452 dots (456 - 4) */
             p->line153_quirk = false;
             p->lcd_just_enabled = true;
             p->mode = GB_PPU_MODE_HBLANK;

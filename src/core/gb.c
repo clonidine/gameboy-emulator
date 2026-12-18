@@ -120,7 +120,7 @@ void gb_reset(Gb *gb) {
     gb_ppu_init(&gb->ppu, skip_boot);
     gb_apu_init(&gb->apu, skip_boot);
     gb_timer_init(&gb->timer, skip_boot);
-    gb_serial_init(&gb->serial);
+    gb_serial_init(&gb->serial, skip_boot);
     gb_joypad_init(&gb->joypad);
     if (gb->cart_loaded) {
         gb_cart_reset(&gb->cart);
@@ -152,7 +152,6 @@ void gb_tick_mcycle(Gb *gb) {
         gb_ppu_tick_tcycle(gb);
     }
     gb_mmu_tick_dma_mcycle(gb);
-    gb_serial_tick_mcycle(gb);
     gb_apu_tick_mcycle(gb);
     gb->total_tcycles += 4u;
     gb->step_tcycles += 4u;

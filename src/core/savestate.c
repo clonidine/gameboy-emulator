@@ -215,7 +215,7 @@ GbResult gb_state_save_buffer(const Gb *gb, uint8_t **out_data, size_t *out_size
     sw_u8(&w, s->sb);
     sw_u8(&w, s->sc);
     sw_bool(&w, s->transferring);
-    sw_u16(&w, s->clock_counter);
+    sw_bool(&w, s->div_bit_prev);
     sw_u8(&w, s->bits_shifted);
 
     /* Joypad */
@@ -455,7 +455,7 @@ GbResult gb_state_load_buffer(Gb *gb, const uint8_t *data, size_t size) {
     s->sb = sr_u8(&r);
     s->sc = sr_u8(&r);
     s->transferring = sr_bool(&r);
-    s->clock_counter = sr_u16(&r);
+    s->div_bit_prev = sr_bool(&r);
     s->bits_shifted = sr_u8(&r);
 
     /* Joypad */
