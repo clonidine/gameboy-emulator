@@ -2,6 +2,15 @@
 
 A Nintendo Game Boy (**DMG-01**) emulator written from scratch in strict **C17** for Windows 11 x86-64, using **SDL2** for video, audio, and controller input, and **CMake** as the build system.
 
+<p align="center">
+  <img src="docs/screenshots/launcher.png" alt="DMGCore Start Screen showing Tobu Tobu Girl cover" width="420" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/dmg-acid2.png" alt="dmg-acid2 pixel-exact output" width="210" />
+</p>
+<p align="center">
+  <sub>Interactive 320×288 launcher with <a href="https://tangramgames.dk/tobutobugirl/">Tobu Tobu Girl</a> (MIT homebrew) &amp; pixel-exact <code>dmg-acid2</code> (0 / 23,040 diffs).</sub>
+</p>
+
 ## Features
 - **Pure C17 core (`dmgcore`)** with manual memory management and zero external dependencies.
 - **CPU SM83**: all 256 base opcodes + 256 `CB` opcodes, exact flag/DAA/`ADD SP,e` behavior, M-cycle bus-accurate stepping, `EI`/`DI` delay, `HALT` bug, `IE`-push interrupt cancellation, and `STOP`/illegal-opcode handling.
