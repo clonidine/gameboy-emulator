@@ -1,0 +1,37 @@
+# Build outputs
+/build/
+/build-*/
+/dist/
+/out/
+
+# Local ROMs and saves (never commit ROMs or user saves)
+*.gb
+*.gbc
+*.sgb
+*.sav
+*.s[0-9][0-9]
+*.rtc
+/roms/
+/test_roms/
+/saves/
+
+# IDE & OS
+/.vs/
+/.vscode/
+/.idea/
+*.user
+*.suo
+*.pdb
+*.ilk
+*.obj
+*.exe
+*.dll
+*.lib
+*.exp
+Thumbs.db
+Desktop.ini
+dmgcore.ini
+
+# Python cache
+__pycache__/
+*.pyc

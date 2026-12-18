@@ -1,0 +1,50 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "msvc-release",
+      "displayName": "MSVC Ninja Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/msvc-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "DMGCORE_BUILD_GUI": "ON",
+        "DMGCORE_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "msvc-debug",
+      "displayName": "MSVC Ninja Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/msvc-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DMGCORE_BUILD_GUI": "ON",
+        "DMGCORE_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "clang-sanitizers",
+      "displayName": "Clang ASan+UBSan (Core + Headless + Tests)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/clang-san",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "C:/Program Files/LLVM/bin/clang.exe",
+        "DMGCORE_BUILD_GUI": "OFF",
+        "DMGCORE_BUILD_TESTS": "ON",
+        "DMGCORE_ENABLE_SANITIZERS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "msvc-release", "configurePreset": "msvc-release" },
+    { "name": "msvc-debug", "configurePreset": "msvc-debug" },
+    { "name": "clang-sanitizers", "configurePreset": "clang-sanitizers" }
+  ],
+  "testPresets": [
+    { "name": "msvc-release", "configurePreset": "msvc-release", "output": { "outputOnFailure": true } },
+    { "name": "msvc-debug", "configurePreset": "msvc-debug", "output": { "outputOnFailure": true } },
+    { "name": "clang-sanitizers", "configurePreset": "clang-sanitizers", "output": { "outputOnFailure": true } }
+  ]
+}
