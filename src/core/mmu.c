@@ -46,6 +46,7 @@ void gb_mmu_tick_dma_mcycle(Gb *gb) {
     if (d->restart_pending) {
         if (d->restart_delay > 0u) {
             d->restart_delay--;
+            /* Existing active DMA keeps running during restart delay */
         } else {
             d->restart_pending = false;
             d->active = true;
@@ -54,9 +55,7 @@ void gb_mmu_tick_dma_mcycle(Gb *gb) {
             d->index = 0u;
             d->bus_locked = true;
         }
-    }
-
-    if (d->pending) {
+    } else if (d->pending) {
         if (d->delay > 0u) {
             d->delay--;
             return;
@@ -68,14 +67,15 @@ void gb_mmu_tick_dma_mcycle(Gb *gb) {
     }
 
     if (d->active) {
-        uint16_t src = (uint16_t)(((uint16_t)d->src_high << 8) | d->index);
-        gb->mmu.oam[d->index] = dma_read_source(gb, src);
-        d->index++;
         if (d->index >= 160u) {
             d->active = false;
             d->bus_locked = false;
             d->index = 0u;
+            return;
         }
+        uint16_t src = (uint16_t)(((uint16_t)d->src_high << 8) | d->index);
+        gb->mmu.oam[d->index] = dma_read_source(gb, src);
+        d->index++;
     }
 }
 

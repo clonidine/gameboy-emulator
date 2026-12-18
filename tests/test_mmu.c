@@ -34,13 +34,13 @@ static int test_mmu_oam_dma(void) {
     gb_tick_mcycle(gb);
     TEST_ASSERT(!gb->mmu.dma.bus_locked);
 
-    /* Next 160 M-cycles transfer all 160 bytes */
+    /* Next 160 M-cycles transfer all 160 bytes while OAM stays locked */
     for (int i = 0; i < 160; ++i) {
         gb_tick_mcycle(gb);
-        if (i < 159) {
-            TEST_ASSERT_EQ_U32(gb_mem_read_raw(gb, 0xFE00u), 0xFFu);
-        }
+        TEST_ASSERT_EQ_U32(gb_mem_read_raw(gb, 0xFE00u), 0xFFu);
     }
+    /* One more M-cycle releases the OAM bus */
+    gb_tick_mcycle(gb);
     TEST_ASSERT(!gb->mmu.dma.active);
     TEST_ASSERT(!gb->mmu.dma.bus_locked);
 
