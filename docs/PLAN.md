@@ -21,7 +21,7 @@ Build a complete, accurate Nintendo Game Boy (DMG-01) emulator from scratch in s
 - [x] M6: Versioned CRC32-checked save states (`DMGS`), headless CLI runner, benchmark mode
 - [x] M7: SDL2 desktop app (video, audio ring buffer, keyboard/gamepad, resize, integer scale, fullscreen, drag-and-drop), native Win32 menus/dialogs, built-in splash screen, portable INI config
 - [x] M8: Comprehensive unit/integration tests, Clang ASan+UBSan pass, Blargg test suite (21/27 incl. `cpu_instrs`, `instr_timing`, `mem_timing`, `mem_timing-2`, `dmg_sound` 12/12, `halt_bug`), Mooneye (84/94), `dmg-acid2` (0/23,040 diffs), `mbc3-tester` (127/127 standard banks)
-- [~] M9: Static CRT (`/MT`) rebuild, performance & memory benchmarks, portable ZIP build & clean-room smoke test, GitHub Actions CI, final engineering report
+- [x] M9: Static CRT (`/MT`) rebuild, performance & memory benchmarks, portable ZIP build & clean-room smoke test, GitHub Actions CI, final engineering report
 
 ## Future Accuracy Backlog (Post-0.1.0)
 1. Fix the remaining 10 Mooneye DMG edge cases (`rapid_toggle`, `boot_sclk_align`, 5× `intr_2_*`, 2× `lcdon_*`, `stat_lyc_onoff`).

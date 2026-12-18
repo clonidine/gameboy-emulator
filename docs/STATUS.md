@@ -20,9 +20,9 @@
 | APU (CH1-CH4 + Mixer + HPF) | Yes | Yes (ASan+UBSan) | Yes | Blargg `dmg_sound` **12/12 PASS** |
 | Save States (`DMGS`) | Yes | Yes (ASan+UBSan) | N/A | Bit-exact round-trip determinism verified |
 | Headless Runner & Benchmarks | Yes | Yes | N/A | Serial, Blargg RAM, Mooneye, BMP dump, CRC32, RSS, MHz/FPS |
-| SDL2 + Win32 GUI Frontend | Yes | Built (0 warnings) | Pending | Needs static-CRT rebuild + portable ZIP smoke test once SDL2 download completes |
-| GitHub Actions CI | Yes | Written | Pending | `.github/workflows/ci.yml` ready |
-| Portable ZIP Release | Script Ready | Pending | Pending | `scripts/package_release.py` ready; blocked temporarily by GitHub/libsdl.org network timeout |
+| SDL2 + Win32 GUI Frontend | Yes | Yes (smoke-tested) | Yes | Static CRT `/MT`; clean-room launch shows `'DMGCore — DMG-ACID2 [ROM ONLY] \| Slot 0 \| 59.7 FPS'`, 54.08 MB WS |
+| GitHub Actions CI | Yes | Pushed | Pending | `.github/workflows/ci.yml` runs MSVC Release, CTest, Blargg, dmg-acid2, Mooneye, ZIP upload |
+| Portable ZIP Release | Yes | Yes (clean-room tested) | Yes | `dist/dmgcore-0.1.0-win64-portable.zip` (0.81 MiB); only Windows system DLLs + `SDL2.dll` |
 
 ## Latest Test Results
 - Unit tests (`dmgcore_tests`): **22/22 PASS** (MSVC `/MT` Release & Clang 23 ASan+UBSan)
@@ -53,4 +53,7 @@
 | `dmg-acid2.gb` | 600 | 42,098,892 | 0.6364 s | **942.76** | 66.15 MHz | **15.77×** | 4,216 KB |
 
 - `sizeof(Gb)` = **134,856 bytes** (~131.7 KiB)
-- PE dependencies of `dmgcore_headless.exe` = **`KERNEL32.dll` only**
+- PE dependencies of `dmgcore_headless.exe` = **`KERNEL32.dll` only** (196 KB)
+- PE dependencies of `dmgcore.exe` = **`SDL2.dll`, `COMDLG32.dll`, `COMCTL32.dll`, `USER32.dll`, `GDI32.dll`, `KERNEL32.dll`, `SHELL32.dll`** (270 KB; zero VC++ Redistributable required)
+- Portable ZIP: `dist/dmgcore-0.1.0-win64-portable.zip` (**0.81 MiB**)
+- Clean-room GUI smoke test (`dmgcore.exe --rom dmg-acid2.gb`): **59.7 FPS** lock, **54.08 MB** working set (incl. SDL2/D3D/audio)
