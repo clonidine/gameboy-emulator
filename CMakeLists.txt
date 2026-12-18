@@ -10,6 +10,11 @@ option(DMGCORE_BUILD_TESTS "Build automated unit and integration test suite" ON)
 option(DMGCORE_ENABLE_SANITIZERS "Enable ASan and UBSan (Clang)" OFF)
 option(DMGCORE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
+# Link static CRT on MSVC Release builds for truly self-contained portable binaries
+if(MSVC AND NOT DMGCORE_ENABLE_SANITIZERS)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
+
 function(dmgcore_apply_warnings target_name)
     if(WIN32)
         target_compile_definitions(${target_name} PRIVATE _CRT_SECURE_NO_WARNINGS)

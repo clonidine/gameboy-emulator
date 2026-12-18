@@ -20,7 +20,6 @@ static bool lcd_enabled(const GbPpu *p) {
 static void update_stat_irq(Gb *gb) {
     GbPpu *p = &gb->ppu;
     if (!lcd_enabled(p)) {
-        p->stat_irq_line = false;
         return;
     }
 
@@ -439,10 +438,16 @@ void gb_ppu_tick_tcycle(Gb *gb) {
                     p->wy_triggered = true;
                 }
             }
+            /* DMG quirk: Mode 2 STAT IRQ fires 4 dots before LY increments (at dot 452) */
+            if (p->dot == 452u && p->ly < 143u) {
+                if ((p->stat & 0x20u) != 0u && !p->stat_irq_line) {
+                    gb_request_interrupt(gb, GB_IF_STAT);
+                }
+            }
 
-            if (p->mode == GB_PPU_MODE_OAM) {
+            if (p->dot < 80u) {
                 /* Scan one OAM entry every 2 dots */
-                if ((p->dot & 1u) == 0u && p->dot < 80u) {
+                if ((p->dot & 1u) == 0u) {
                     uint8_t idx = (uint8_t)(p->dot / 2u);
                     uint8_t base = (uint8_t)(idx * 4u);
                     uint8_t sy = gb->mmu.oam[base + 0u];
@@ -536,7 +541,7 @@ void gb_ppu_write(Gb *gb, uint16_t addr, uint8_t value) {
             p->line153_quirk = false;
             p->wy_triggered = false;
             p->win_line = 0u;
-            p->stat_irq_line = false;
+            /* Preserve stat_irq_line while LCD is off so re-enabling with bit 2 latched doesn't spuriously re-trigger */
             memset(p->shade_fb, 0, sizeof(p->shade_fb));
             gb_ppu_refresh_argb(p);
         } else if (!was_on && now_on) {

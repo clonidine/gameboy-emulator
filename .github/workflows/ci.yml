@@ -1,0 +1,67 @@
+name: Windows Build & Conformance Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Setup Ninja
+        uses: seanmiddleditch/gha-setup-ninja@v4
+
+      - name: Configure (MSVC Release)
+        run: cmake --preset msvc-release
+
+      - name: Build Release
+        run: cmake --build --preset msvc-release
+
+      - name: Run unit & integration tests
+        run: ctest --preset msvc-release
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch public homebrew test ROMs
+        run: python scripts/fetch_test_roms.py
+
+      - name: Verify dmg-acid2 (pixel-exact)
+        run: python scripts/run_rom_suite.py --exe build/msvc-release/dmgcore_headless.exe --suite acid2
+
+      - name: Run core Blargg conformance tests
+        run: |
+          $exe = ".\build\msvc-release\dmgcore_headless.exe"
+          & $exe --rom "build\test_roms\blargg\cpu_instrs\cpu_instrs.gb" --frames 4000 --serial --stop-on-serial --bench
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $exe --rom "build\test_roms\blargg\instr_timing\instr_timing.gb" --frames 1000 --serial --stop-on-serial
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $exe --rom "build\test_roms\blargg\mem_timing\mem_timing.gb" --frames 1000 --serial --stop-on-serial
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $exe --rom "build\test_roms\blargg\dmg_sound\dmg_sound.gb" --frames 4000 --blargg-ram
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        shell: pwsh
+
+      - name: Run Mooneye DMG-applicable summary
+        continue-on-error: true
+        run: python scripts/run_rom_suite.py --exe build/msvc-release/dmgcore_headless.exe --suite mooneye
+
+      - name: Package portable Release ZIP
+        run: python scripts/package_release.py --build-dir build/msvc-release
+
+      - name: Upload portable Release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmgcore-win64-portable
+          path: dist/dmgcore-*-win64-portable.zip
