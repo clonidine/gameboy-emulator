@@ -20,8 +20,8 @@
 | APU (CH1-CH4 + Mixer + HPF) | Yes | Yes (ASan+UBSan) | Yes | Blargg `dmg_sound` **12/12 PASS** |
 | Save States (`DMGS`) | Yes | Yes (ASan+UBSan) | N/A | Bit-exact round-trip determinism verified |
 | Headless Runner & Benchmarks | Yes | Yes | N/A | Serial, Blargg RAM, Mooneye, BMP dump, CRC32, RSS, MHz/FPS |
-| SDL2 + Win32 GUI Frontend | Yes | Yes (smoke-tested) | Yes | Static CRT `/MT`; clean-room launch shows `'DMGCore — DMG-ACID2 [ROM ONLY] \| Slot 0 \| 59.7 FPS'`, 54.08 MB WS |
-| GitHub Actions CI | Yes | Pushed | Pending | `.github/workflows/ci.yml` runs MSVC Release, CTest, Blargg, dmg-acid2, Mooneye, ZIP upload |
+| SDL2 + Win32 GUI Frontend | Yes | Yes (smoke-tested) | Yes | Static CRT `/MT`; interactive 320×288 launcher with original 4-ch chiptune music, auto-captured `.cvr` / custom `.bmp` covers, recent ROMs, mouse/keyboard/gamepad nav, `F12` cover snap; clean-room smoke-tested |
+| GitHub Actions CI | Yes | Yes | Yes | Run `50371581588` on `f7cc547` succeeded (1m2s); updated launcher ready to push |
 | Portable ZIP Release | Yes | Yes (clean-room tested) | Yes | `dist/dmgcore-0.1.0-win64-portable.zip` (0.81 MiB); only Windows system DLLs + `SDL2.dll` |
 
 ## Latest Test Results
@@ -54,6 +54,8 @@
 
 - `sizeof(Gb)` = **134,856 bytes** (~131.7 KiB)
 - PE dependencies of `dmgcore_headless.exe` = **`KERNEL32.dll` only** (196 KB)
-- PE dependencies of `dmgcore.exe` = **`SDL2.dll`, `COMDLG32.dll`, `COMCTL32.dll`, `USER32.dll`, `GDI32.dll`, `KERNEL32.dll`, `SHELL32.dll`** (270 KB; zero VC++ Redistributable required)
-- Portable ZIP: `dist/dmgcore-0.1.0-win64-portable.zip` (**0.81 MiB**)
-- Clean-room GUI smoke test (`dmgcore.exe --rom dmg-acid2.gb`): **59.7 FPS** lock, **54.08 MB** working set (incl. SDL2/D3D/audio)
+- PE dependencies of `dmgcore.exe` = **`SDL2.dll`, `COMDLG32.dll`, `COMCTL32.dll`, `USER32.dll`, `GDI32.dll`, `KERNEL32.dll`, `SHELL32.dll`** (318 KB; zero VC++ Redistributable required)
+- Portable ZIP: `dist/dmgcore-0.1.0-win64-portable.zip` (**0.83 MiB**)
+- Clean-room GUI smoke test:
+  - Start Screen (`dmgcore.exe`): `'DMGCore — Start Screen (Classic DMG Green)'`, **54.20 MB** working set
+  - ROM mode (`dmgcore.exe --rom dmg-acid2.gb`): **59.7 FPS** lock, **53.23 MB** working set (incl. SDL2/D3D/audio)

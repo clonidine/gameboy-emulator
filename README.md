@@ -12,7 +12,7 @@ A Nintendo Game Boy (**DMG-01**) emulator written from scratch in strict **C17**
 - **Save States**: versioned little-endian `"DMGS"` format with ROM CRC32 validation and payload CRC32 integrity checks (slots `0–9`).
 - **Desktop GUI (`dmgcore.exe`)**:
   - Native Windows menu bar and `GetOpenFileNameW` ROM/Boot ROM pickers.
-  - Drag-and-drop `.gb` loading and built-in idle splash screen.
+  - Drag-and-drop `.gb` loading and interactive **Start Screen / Launcher** (`320×288` pixel-art UI) with recent ROM list, auto-captured palette-adaptive covers (`.cvr` / custom `.bmp`), ROM metadata & save badges, live 4-channel VU visualizer, and an original C17 chiptune soundtrack + UI SFX.
   - Resizable window (10:9 aspect ratio, optional integer scaling) and fullscreen (`F11` / `Alt+Enter`).
   - 6 built-in DMG palettes, master volume slider, mute, and per-channel toggles (CH1–CH4).
   - Keyboard and SDL2 GameController hotplugging with interactive remapping dialog.
@@ -42,10 +42,13 @@ All bindings can be changed in **Input → Controls & Audio Settings...** (`Ctrl
 | `Ctrl+R` | Reset |
 | `Tab` | Toggle Fast Forward |
 | `F5` / `F9` | Quick Save / Load State (active slot) |
+| `F12` | Save ROM cover screenshot (`.cvr`) for Start Screen |
 | `0–9` | Select Save State Slot |
 | `M` / `+` / `-` | Mute / Volume Up / Volume Down |
 | `F11` / `Alt+Enter` | Toggle Fullscreen |
 | `Ctrl+,` | Audio, Display & Controls Settings |
+
+Start Screen shortcuts: `Up`/`Down` or mouse wheel (select), `Enter` / double-click (play), `O` (open ROM), `Del` (remove from recents), `P` (cycle DMG palette), `M` (toggle launcher music). Custom 24/32-bit uncompressed covers can also be placed at `saves/covers/<rom-stem>.bmp`.
 
 ## Building from Source (Windows)
 

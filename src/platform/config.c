@@ -12,6 +12,7 @@ void app_config_defaults(AppConfig *cfg) {
     memset(cfg, 0, sizeof(*cfg));
     cfg->volume = 80;
     cfg->muted = false;
+    cfg->launcher_music = true;
     cfg->channel_mute_mask = 0u;
     cfg->palette_index = 0u;
     cfg->scale = 4;
@@ -74,6 +75,8 @@ void app_config_load(AppConfig *cfg, const char *ini_path) {
             if (v >= 0 && v <= 100) cfg->volume = v;
         } else if (strcmp(key, "muted") == 0) {
             cfg->muted = atoi(val) != 0;
+        } else if (strcmp(key, "launcher_music") == 0) {
+            cfg->launcher_music = atoi(val) != 0;
         } else if (strcmp(key, "channel_mute_mask") == 0) {
             cfg->channel_mute_mask = (uint8_t)(atoi(val) & 0x0F);
         } else if (strcmp(key, "palette") == 0) {
@@ -131,6 +134,7 @@ void app_config_save(const AppConfig *cfg, const char *ini_path) {
     fprintf(fp, "# DMGCore portable configuration\n");
     fprintf(fp, "volume=%d\n", cfg->volume);
     fprintf(fp, "muted=%d\n", cfg->muted ? 1 : 0);
+    fprintf(fp, "launcher_music=%d\n", cfg->launcher_music ? 1 : 0);
     fprintf(fp, "channel_mute_mask=%u\n", (unsigned)cfg->channel_mute_mask);
     fprintf(fp, "palette=%zu\n", cfg->palette_index);
     fprintf(fp, "scale=%d\n", cfg->scale);
@@ -175,4 +179,15 @@ void app_config_add_recent(AppConfig *cfg, const char *rom_path) {
     if (cfg->recent_count < DMGCORE_MAX_RECENT) {
         cfg->recent_count++;
     }
+}
+
+void app_config_remove_recent(AppConfig *cfg, size_t index) {
+    if (!cfg || index >= cfg->recent_count) {
+        return;
+    }
+    for (size_t i = index; i + 1u < cfg->recent_count; ++i) {
+        memcpy(cfg->recent_roms[i], cfg->recent_roms[i + 1u], DMGCORE_MAX_PATH);
+    }
+    cfg->recent_count--;
+    cfg->recent_roms[cfg->recent_count][0] = '\0';
 }

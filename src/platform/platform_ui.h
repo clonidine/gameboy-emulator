@@ -13,6 +13,7 @@ typedef enum UiCommand {
     UI_CMD_OPEN_BOOT_ROM,
     UI_CMD_UNLOAD_ROM,
     UI_CMD_SAVE_BATTERY,
+    UI_CMD_CAPTURE_COVER,
     UI_CMD_EXIT,
 
     UI_CMD_PAUSE_TOGGLE,
@@ -26,6 +27,7 @@ typedef enum UiCommand {
     UI_CMD_ABOUT,
 
     UI_CMD_MUTE_TOGGLE,
+    UI_CMD_LAUNCHER_MUSIC_TOGGLE,
     UI_CMD_VOL_UP,
     UI_CMD_VOL_DOWN,
     UI_CMD_CH_MUTE_BASE = 200, /* + 0..3 */

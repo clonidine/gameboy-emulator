@@ -15,6 +15,7 @@
 #define IDM_FILE_UNLOAD       1003
 #define IDM_FILE_SAVE_BAT     1004
 #define IDM_FILE_EXIT         1005
+#define IDM_FILE_CAPTURE_COV  1006
 #define IDM_EMU_PAUSE         1101
 #define IDM_EMU_RESET         1102
 #define IDM_EMU_FF            1103
@@ -25,6 +26,7 @@
 #define IDM_AUDIO_MUTE        1301
 #define IDM_AUDIO_VOL_UP      1302
 #define IDM_AUDIO_VOL_DOWN    1303
+#define IDM_AUDIO_LAUNCHER    1304
 #define IDM_AUDIO_CH_BASE     1310
 #define IDM_SETTINGS          1401
 #define IDM_HELP_CONTROLS     1501
@@ -99,6 +101,7 @@ static LRESULT CALLBACK main_subclass_proc(HWND hwnd, UINT msg, WPARAM wp, LPARA
         else if (id == IDM_FILE_OPEN_BOOT) queue_cmd(UI_CMD_OPEN_BOOT_ROM, 0);
         else if (id == IDM_FILE_UNLOAD) queue_cmd(UI_CMD_UNLOAD_ROM, 0);
         else if (id == IDM_FILE_SAVE_BAT) queue_cmd(UI_CMD_SAVE_BATTERY, 0);
+        else if (id == IDM_FILE_CAPTURE_COV) queue_cmd(UI_CMD_CAPTURE_COVER, 0);
         else if (id == IDM_FILE_EXIT) queue_cmd(UI_CMD_EXIT, 0);
         else if (id == IDM_EMU_PAUSE) queue_cmd(UI_CMD_PAUSE_TOGGLE, 0);
         else if (id == IDM_EMU_RESET) queue_cmd(UI_CMD_RESET, 0);
@@ -106,6 +109,7 @@ static LRESULT CALLBACK main_subclass_proc(HWND hwnd, UINT msg, WPARAM wp, LPARA
         else if (id == IDM_VIEW_FULLSCREEN) queue_cmd(UI_CMD_FULLSCREEN_TOGGLE, 0);
         else if (id == IDM_VIEW_INTEGER) queue_cmd(UI_CMD_INTEGER_SCALE_TOGGLE, 0);
         else if (id == IDM_AUDIO_MUTE) queue_cmd(UI_CMD_MUTE_TOGGLE, 0);
+        else if (id == IDM_AUDIO_LAUNCHER) queue_cmd(UI_CMD_LAUNCHER_MUSIC_TOGGLE, 0);
         else if (id == IDM_AUDIO_VOL_UP) queue_cmd(UI_CMD_VOL_UP, 0);
         else if (id == IDM_AUDIO_VOL_DOWN) queue_cmd(UI_CMD_VOL_DOWN, 0);
         else if (id == IDM_SETTINGS) queue_cmd(UI_CMD_SETTINGS_DIALOG, 0);
@@ -382,6 +386,8 @@ void platform_ui_refresh_menu(const AppConfig *cfg, bool rom_loaded, bool paused
     AppendMenuW(m_file, MF_POPUP, (UINT_PTR)m_load, L"&Load State");
     AppendMenuW(m_file, MF_STRING | (rom_loaded ? 0u : MF_GRAYED), IDM_FILE_SAVE_BAT,
                 L"Save &Battery RAM Now");
+    AppendMenuW(m_file, MF_STRING | (rom_loaded ? 0u : MF_GRAYED), IDM_FILE_CAPTURE_COV,
+                L"Save &Cover Screenshot\tF12");
     AppendMenuW(m_file, MF_STRING | (rom_loaded ? 0u : MF_GRAYED), IDM_FILE_UNLOAD, L"&Close ROM");
     AppendMenuW(m_file, MF_SEPARATOR, 0, NULL);
     AppendMenuW(m_file, MF_STRING, IDM_FILE_EXIT, L"E&xit\tAlt+F4");
@@ -428,6 +434,8 @@ void platform_ui_refresh_menu(const AppConfig *cfg, bool rom_loaded, bool paused
     swprintf(vol_lbl, 64, L"&Volume: %d%% (Settings...)\tCtrl+,", cfg->volume);
     AppendMenuW(m_aud, MF_STRING, IDM_SETTINGS, vol_lbl);
     AppendMenuW(m_aud, MF_STRING | (cfg->muted ? MF_CHECKED : 0u), IDM_AUDIO_MUTE, L"&Mute\tM");
+    AppendMenuW(m_aud, MF_STRING | (cfg->launcher_music ? MF_CHECKED : 0u), IDM_AUDIO_LAUNCHER,
+                L"&Launcher Music");
     AppendMenuW(m_aud, MF_STRING, IDM_AUDIO_VOL_UP, L"Volume &Up (+10%)\t+");
     AppendMenuW(m_aud, MF_STRING, IDM_AUDIO_VOL_DOWN, L"Volume &Down (-10%)\t-");
     AppendMenuW(m_aud, MF_SEPARATOR, 0, NULL);
@@ -608,11 +616,15 @@ void platform_ui_show_controls_help(const AppConfig *cfg) {
              L"Hotkeys:\n"
              L"  Ctrl+O: Open ROM        Drag & Drop .gb file\n"
              L"  F5 / F9: Quick Save / Load State (Active Slot)\n"
+             L"  F12: Save ROM Cover Screenshot for Start Screen\n"
              L"  0-9: Select Save State Slot\n"
              L"  Ctrl+P: Pause/Resume    Ctrl+R: Reset\n"
              L"  Tab: Fast Forward       M / +/-: Mute / Volume\n"
              L"  F11 / Alt+Enter: Fullscreen\n"
              L"  Ctrl+,: Audio & Controls Settings\n\n"
+             L"Start Screen:\n"
+             L"  Up/Down or Wheel: Select ROM   Enter/Click: Play\n"
+             L"  O: Open ROM   Del: Remove   P: Palette   M: Music\n\n"
              L"Any SDL2-compatible gamepad is detected automatically.",
              input_key_name(cfg->key_map[GB_BTN_UP]),
              input_key_name(cfg->key_map[GB_BTN_DOWN]),

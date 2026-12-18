@@ -152,7 +152,9 @@ if(DMGCORE_BUILD_GUI)
         src/platform/config.c
         src/platform/input.c
         src/platform/audio_sdl.c
-        src/platform/splash.c
+        src/platform/launcher_music.c
+        src/platform/launcher_covers.c
+        src/platform/launcher.c
     )
     if(WIN32)
         list(APPEND DMGCORE_GUI_SOURCES src/platform/win32_ui.c)

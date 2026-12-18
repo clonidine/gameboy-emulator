@@ -14,6 +14,7 @@
 typedef struct AppConfig {
     int volume;                /* 0..100 */
     bool muted;
+    bool launcher_music;
     uint8_t channel_mute_mask; /* bit 0..3 = CH1..CH4 muted */
     size_t palette_index;
     int scale;                 /* 1..8 */
@@ -32,5 +33,6 @@ void app_config_defaults(AppConfig *cfg);
 void app_config_load(AppConfig *cfg, const char *ini_path);
 void app_config_save(const AppConfig *cfg, const char *ini_path);
 void app_config_add_recent(AppConfig *cfg, const char *rom_path);
+void app_config_remove_recent(AppConfig *cfg, size_t index);
 
 #endif /* DMGCORE_CONFIG_H */
